@@ -18,6 +18,7 @@ import (
 
 	"github.com/Uhudsavasindankacanokcu2/unskill/internal/archive"
 	"github.com/Uhudsavasindankacanokcu2/unskill/internal/lockfile"
+	"github.com/Uhudsavasindankacanokcu2/unskill/internal/mcp"
 	"github.com/Uhudsavasindankacanokcu2/unskill/internal/sarif"
 	"github.com/Uhudsavasindankacanokcu2/unskill/internal/scan"
 	"github.com/Uhudsavasindankacanokcu2/unskill/internal/ui"
@@ -37,6 +38,7 @@ Usage:
   unskill lock [--out .unskill.lock] [--sign key] [dir]       Generate SHA-256 provenance lockfile (+ optional Ed25519 sign)
   unskill verify [--lockfile .unskill.lock] [--pubkey pub]    Verify workspace agent files against lockfile
   unskill ui [--listen 127.0.0.1:7979] [dir]                  Launch local zero-CDN audit dashboard
+  unskill mcp [--dir .]                                       Start stdio JSON-RPC 2.0 MCP server
   unskill test                                                Run offline end-to-end verification suite
   unskill version                                             Print version
 
@@ -69,6 +71,8 @@ func main() {
 		code, err = cmdVerify(os.Args[2:])
 	case "ui":
 		err = cmdUI(os.Args[2:])
+	case "mcp":
+		err = cmdMCP(os.Args[2:])
 	case "test":
 		err = cmdTest()
 	case "version", "-v", "--version":
@@ -90,12 +94,14 @@ func main() {
 
 func cmdAudit(args []string) (int, error) {
 	fset := flag.NewFlagSet("audit", flag.ContinueOnError)
-	var asJSON, asSARIF, asMD bool
-	var failOn string
+	var asJSON, asSARIF, asMD, asGitHub bool
+	var failOn, configPath string
 	fset.BoolVar(&asJSON, "json", false, "output JSON report")
 	fset.BoolVar(&asSARIF, "sarif", false, "output SARIF 2.1.0 report")
 	fset.BoolVar(&asMD, "md", false, "output Markdown report")
+	fset.BoolVar(&asGitHub, "github", false, "output GitHub Actions workflow annotations")
 	fset.StringVar(&failOn, "fail-on", "", "exit 1 when findings reach severity: critical, high, medium, low")
+	fset.StringVar(&configPath, "config", "", "path to .unskill.toml policy file")
 	if err := fset.Parse(args); err != nil {
 		return 2, err
 	}
@@ -123,13 +129,22 @@ func cmdAudit(args []string) (int, error) {
 		rep, err = archive.AuditTarGzReader(target, f)
 		_ = f.Close()
 	} else {
-		rep, err = scan.AuditDir(target)
+		rep, err = scan.AuditDirWithPolicy(target, configPath)
+		if err == nil && failOn == "" {
+			polPath := configPath
+			if polPath == "" {
+				polPath = filepath.Join(target, ".unskill.toml")
+			}
+			if pol, perr := scan.LoadPolicy(polPath); perr == nil && pol.FailOn != "" {
+				failOn = pol.FailOn
+			}
+		}
 	}
 	if err != nil {
 		return 1, err
 	}
 
-	return outputReport(rep, asJSON, asSARIF, asMD, failOn)
+	return outputReport(rep, asJSON, asSARIF, asMD, asGitHub, failOn)
 }
 
 func cmdHome(args []string) (int, error) {
@@ -169,10 +184,19 @@ func cmdHome(args []string) (int, error) {
 		}
 	}
 	combined.Finalize()
-	return outputReport(combined, asJSON, asSARIF, asMD, failOn)
+	return outputReport(combined, asJSON, asSARIF, asMD, false, failOn)
 }
 
-func outputReport(rep scan.Report, asJSON, asSARIF, asMD bool, failOn string) (int, error) {
+func cmdMCP(args []string) error {
+	fset := flag.NewFlagSet("mcp", flag.ContinueOnError)
+	dir := fset.String("dir", ".", "default repository root")
+	if err := fset.Parse(args); err != nil {
+		return err
+	}
+	return mcp.Serve(*dir, version, os.Stdin, os.Stdout)
+}
+
+func outputReport(rep scan.Report, asJSON, asSARIF, asMD, asGitHub bool, failOn string) (int, error) {
 	switch {
 	case asSARIF:
 		out, err := sarif.RenderSARIF(rep, version)
@@ -186,6 +210,18 @@ func outputReport(rep scan.Report, asJSON, asSARIF, asMD bool, failOn string) (i
 		_ = enc.Encode(rep)
 	case asMD:
 		fmt.Print(sarif.RenderMarkdown(rep))
+	case asGitHub:
+		for _, f := range rep.Findings {
+			lvl := "warning"
+			if scan.SeverityRank(f.Severity) >= scan.SeverityRank("high") {
+				lvl = "error"
+			}
+			line := f.Line
+			if line <= 0 {
+				line = 1
+			}
+			fmt.Printf("::%s file=%s,line=%d,title=%s::%s\n", lvl, f.File, line, f.RuleID, f.Title)
+		}
 	default:
 		status := "PASS"
 		if failOn != "" && rep.ExceedsThreshold(failOn) {

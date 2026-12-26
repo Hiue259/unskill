@@ -1,0 +1,17 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "unskill",
+  "description": "Pre-install security scanner and Ed25519 lockfile verifier for AI agent skills, MCP configs, and DevContainers.",
+  "owner": {
+    "name": "Berkan Sal",
+    "url": "https://github.com/Uhudsavasindankacanokcu2"
+  },
+  "plugins": [
+    {
+      "name": "unskill",
+      "description": "Audit third-party skills, MCP configs, DevContainers, and IDE hooks before installing or opening.",
+      "source": "./",
+      "category": "security"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "name": "unskill",
+  "version": "1.1.0",
+  "description": "Pre-install security scanner for AI agent skills, MCP configs, DevContainers, IDE hooks, and Unicode prompt injection.",
+  "author": {
+    "name": "Berkan Sal",
+    "url": "https://github.com/Uhudsavasindankacanokcu2"
+  },
+  "homepage": "https://github.com/Uhudsavasindankacanokcu2/unskill",
+  "repository": "https://github.com/Uhudsavasindankacanokcu2/unskill",
+  "license": "MIT",
+  "keywords": ["security", "ai-agents", "mcp", "prompt-injection", "devcontainer"],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Unskill",
+    "shortDescription": "Pre-install security scanner for agent skills and MCP",
+    "longDescription": "Audit remote GitHub skill repos, archives, DevContainers, IDE hooks, and MCP configs for hidden Unicode prompt injection and auto-exec backdoors.",
+    "developerName": "Berkan Sal",
+    "category": "Security",
+    "capabilities": ["Skills", "MCP Server"],
+    "websiteURL": "https://github.com/Uhudsavasindankacanokcu2/unskill",
+    "brandColor": "#ca8a04",
+    "logo": "./assets/logo.png"
+  }
+}

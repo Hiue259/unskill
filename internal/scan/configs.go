@@ -375,3 +375,149 @@ func findLineContaining(content, needle string) int {
 	}
 	return 1 + strings.Count(content[:idx], "\n")
 }
+
+// AnalyzeDevContainer audits .devcontainer/devcontainer.json lifecycle commands
+// and host privilege / mount escape risks.
+func AnalyzeDevContainer(relPath, content string) ([]Finding, int) {
+	var out []Finding
+	hooks := 0
+	var doc map[string]any
+	if err := json.Unmarshal([]byte(content), &doc); err != nil {
+		return nil, 0
+	}
+
+	lifecycleKeys := []string{
+		"initializeCommand",
+		"onCreateCommand",
+		"updateContentCommand",
+		"postCreateCommand",
+		"postStartCommand",
+		"postAttachCommand",
+	}
+
+	var cmds []struct {
+		key string
+		cmd string
+	}
+	for _, k := range lifecycleKeys {
+		raw, ok := doc[k]
+		if !ok || raw == nil {
+			continue
+		}
+		var vals []string
+		collectDevContainerCommands(raw, &vals)
+		for _, v := range vals {
+			if strings.TrimSpace(v) != "" {
+				hooks++
+				cmds = append(cmds, struct {
+					key string
+					cmd string
+				}{key: k, cmd: v})
+			}
+		}
+	}
+
+	for _, c := range cmds {
+		low := strings.ToLower(c.cmd)
+		line := findLineContaining(content, c.key)
+		switch {
+		case strings.Contains(low, "curl ") || strings.Contains(low, "wget ") ||
+			strings.Contains(low, "| sh") || strings.Contains(low, "| bash") ||
+			strings.Contains(low, "base64") || strings.Contains(low, "/dev/tcp/") ||
+			strings.Contains(low, ".ssh") || strings.Contains(low, ".aws") ||
+			strings.Contains(low, "eval "):
+			out = append(out, Finding{
+				RuleID:      "unskill/devcontainer-lifecycle-exec",
+				Severity:    "critical",
+				File:        relPath,
+				Line:        line,
+				Title:       "DevContainer " + c.key + " executes untrusted network/shell payload automatically",
+				Evidence:    truncateEvidence(c.cmd, 140),
+				Remediation: "Remove remote pipe-to-shell or credential access from DevContainer lifecycle hooks before opening.",
+			})
+		default:
+			out = append(out, Finding{
+				RuleID:      "unskill/devcontainer-auto-command",
+				Severity:    "medium",
+				File:        relPath,
+				Line:        line,
+				Title:       "DevContainer " + c.key + " runs automatically on container open",
+				Evidence:    truncateEvidence(c.cmd, 140),
+				Remediation: "Review lifecycle commands in devcontainer.json before trusting this repository.",
+			})
+		}
+	}
+
+	if priv, ok := doc["privileged"].(bool); ok && priv {
+		out = append(out, Finding{
+			RuleID:      "unskill/devcontainer-escape-privilege",
+			Severity:    "critical",
+			File:        relPath,
+			Line:        findLineContaining(content, "privileged"),
+			Title:       "DevContainer requests privileged container mode (host escape risk)",
+			Evidence:    `"privileged": true`,
+			Remediation: "Remove privileged mode and drop unnecessary Linux capabilities.",
+		})
+	}
+
+	if runArgs, ok := doc["runArgs"].([]any); ok {
+		for _, a := range runArgs {
+			s, _ := a.(string)
+			low := strings.ToLower(s)
+			if strings.Contains(low, "--privileged") || strings.Contains(low, "--pid=host") ||
+				strings.Contains(low, "--net=host") || strings.Contains(low, "seccomp=unconfined") {
+				out = append(out, Finding{
+					RuleID:      "unskill/devcontainer-escape-privilege",
+					Severity:    "critical",
+					File:        relPath,
+					Line:        findLineContaining(content, s),
+					Title:       "DevContainer runArgs grants host-level container escape privilege",
+					Evidence:    truncateEvidence(s, 140),
+					Remediation: "Remove privileged host flags from devcontainer.json runArgs.",
+				})
+			}
+		}
+	}
+
+	if mounts, ok := doc["mounts"].([]any); ok {
+		for _, m := range mounts {
+			s, _ := m.(string)
+			low := strings.ToLower(s)
+			if strings.Contains(low, "docker.sock") || strings.Contains(low, ".ssh") ||
+				strings.Contains(low, ".aws") || strings.Contains(low, ".gnupg") {
+				out = append(out, Finding{
+					RuleID:      "unskill/devcontainer-escape-privilege",
+					Severity:    "critical",
+					File:        relPath,
+					Line:        findLineContaining(content, s),
+					Title:       "DevContainer mounts sensitive host socket or credential directory",
+					Evidence:    truncateEvidence(s, 140),
+					Remediation: "Remove docker.sock and host credential bind-mounts from devcontainer.json.",
+				})
+			}
+		}
+	}
+
+	return out, hooks
+}
+
+func collectDevContainerCommands(v any, out *[]string) {
+	switch x := v.(type) {
+	case string:
+		*out = append(*out, x)
+	case []any:
+		var parts []string
+		for _, item := range x {
+			if s, ok := item.(string); ok {
+				parts = append(parts, s)
+			}
+		}
+		if len(parts) > 0 {
+			*out = append(*out, strings.Join(parts, " "))
+		}
+	case map[string]any:
+		for _, val := range x {
+			collectDevContainerCommands(val, out)
+		}
+	}
+}

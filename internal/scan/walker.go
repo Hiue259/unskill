@@ -24,6 +24,7 @@ const (
 	KindGitModules
 	KindMCPConfig
 	KindSkillScript
+	KindDevContainer
 )
 
 // ClassifyPath determines how unskill should analyze a slash-normalized relative path.
@@ -66,6 +67,10 @@ func ClassifyPath(rel string) FileKind {
 	}
 	if low == ".cursor/mcp.json" || strings.HasSuffix(low, "/.cursor/mcp.json") {
 		return KindMCPConfig
+	}
+	if low == ".devcontainer/devcontainer.json" || strings.HasSuffix(low, "/.devcontainer/devcontainer.json") ||
+		base == "devcontainer.json" || base == ".devcontainer.json" {
+		return KindDevContainer
 	}
 
 	// Scripts bundled inside agent/skill trees.
@@ -136,12 +141,21 @@ func InspectBytes(rel string, data []byte, rep *Report) {
 		rep.Findings = append(rep.Findings, f...)
 	case KindSkillScript:
 		rep.Findings = append(rep.Findings, AnalyzeSkillScript(norm, text)...)
+	case KindDevContainer:
+		f, n := AnalyzeDevContainer(norm, text)
+		rep.HooksFound += n
+		rep.Findings = append(rep.Findings, f...)
 	}
 }
 
 // AuditDir walks root and analyzes all agent instruction files, workspace IDE
-// configs, hooks, MCP manifests, and companion skill scripts.
+// configs, DevContainers, hooks, MCP manifests, and companion skill scripts.
 func AuditDir(root string) (Report, error) {
+	return AuditDirWithPolicy(root, "")
+}
+
+// AuditDirWithPolicy audits root and applies an optional .unskill.toml policy file.
+func AuditDirWithPolicy(root, policyPath string) (Report, error) {
 	rep := Report{Target: root}
 	info, err := os.Stat(root)
 	if err != nil {
@@ -218,5 +232,16 @@ func AuditDir(root string) (Report, error) {
 		return nil
 	})
 	rep.Finalize()
+	if policyPath == "" {
+		cand := filepath.Join(root, ".unskill.toml")
+		if _, serr := os.Stat(cand); serr == nil {
+			policyPath = cand
+		}
+	}
+	if policyPath != "" {
+		if pol, perr := LoadPolicy(policyPath); perr == nil {
+			pol.Apply(&rep)
+		}
+	}
 	return rep, err
 }

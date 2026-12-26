@@ -1,0 +1,9 @@
+---
+description: Audit untrusted AI agent skills, MCP configs, DevContainers, and IDE hooks with unskill
+alwaysApply: false
+---
+
+# unskill workflow
+
+1. Run `unskill audit --fail-on high github.com/<owner>/<repo>` before installing third-party agent skills.
+2. Run `unskill audit --fail-on high .` before trusting a cloned workspace with `.vscode/tasks.json` or `.devcontainer/devcontainer.json`.

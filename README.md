@@ -12,7 +12,7 @@ Pre-install security scanner, Unicode prompt-injection detector, archive inspect
 [![Go](https://img.shields.io/badge/go-1.22%2B-00ADD8?logo=go&logoColor=white)](go.mod)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-[Security advisories](https://github.com/Uhudsavasindankacanokcu2/unskill/security/advisories/new) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
+[Security advisories](https://github.com/Uhudsavasindankacanokcu2/unskill/security/advisories/new) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [Sponsor](https://github.com/sponsors/Uhudsavasindankacanokcu2)
 
 <p align="center">
   <img src="assets/terminal.svg" alt="Verbatim unskill test and audit output" width="880">
@@ -23,7 +23,7 @@ Pre-install security scanner, Unicode prompt-injection detector, archive inspect
 Opening an unfamiliar repository in Cursor, VS Code, Claude Code, Codex, or Gemini CLI — or copying a third-party `SKILL.md` into `~/.claude` / `~/.agents` — pulls untrusted instructions, workspace tasks, and MCP definitions straight into your local environment:
 
 1. **Hidden prompt injection (`SKILL.md`, `CLAUDE.md`, `AGENTS.md`, `.cursorrules`, `README.md`):** detects Unicode Plane-14 ASCII tag smuggling (`U+E0000..U+E007F`, decoding the hidden text into evidence), zero-width and Bidi override controls, concealed HTML/Markdown comment directives, OAST/webhook exfil domains, decoded shell payloads, and credential-store harvesting instructions. Strip hidden control runes cleanly with `unskill sanitize --write`.
-2. **IDE & agent auto-exec hooks:** catches `.vscode/tasks.json` `"runOn": "folderOpen"` auto-execution, `.vscode/settings.json` `LD_PRELOAD`/`DYLD_INSERT_LIBRARIES`/`NODE_OPTIONS` or `${workspaceFolder}` binary hijacks, repo-local `.claude/settings.json` and `.cursor/hooks.json` shell/network hooks, and `.gitmodules` `ext::` / SSH option injection.
+2. **IDE, DevContainer & agent auto-exec hooks:** catches `.vscode/tasks.json` `"runOn": "folderOpen"` auto-execution, `.vscode/settings.json` `LD_PRELOAD`/`DYLD_INSERT_LIBRARIES`/`NODE_OPTIONS` or `${workspaceFolder}` binary hijacks, `.devcontainer/devcontainer.json` lifecycle commands and `--privileged` / `docker.sock` escapes, repo-local Claude `settings.json` and Cursor `hooks.json` shell/network hooks, and `.gitmodules` `ext::` / SSH option injection.
 3. **MCP configs & skill scripts:** inspects `.mcp.json` / `mcp.json` / `claude_desktop_config.json` for `sh -c` / `curl` shell wrappers, unpinned `npx`/`uvx`/`pipx` packages, plaintext non-loopback HTTP endpoints, and inline credential tokens, plus companion `.py`/`.sh`/`.js`/`.ts` scripts bundled inside skill trees.
 4. **Pre-clone archive & GitHub repo audit:** `unskill audit github.com/owner/repo` or `unskill audit bundle.zip` inspects archives strictly in memory (32 MiB cap, never writes to disk) and catches zip-slip / symlink-escape paths.
 5. **Rug-pull drift lockfile (`unskill lock` / `unskill verify`):** hashes every tracked agent instruction file, hook, task, MCP config, and skill script into `.unskill.lock` with optional Ed25519 signing (`--keygen`, `--sign`, `--pubkey`) so a silent upstream change fails CI or pre-commit immediately.
@@ -49,8 +49,12 @@ go install github.com/Uhudsavasindankacanokcu2/unskill/cmd/unskill@latest
 ## Quick usage
 
 ```sh
-# Audit the current workspace before trusting it in your editor or agent
+# Audit the current workspace (auto-loads .unskill.toml if present)
 unskill audit --fail-on high .
+unskill audit --github --config .unskill.toml .
+
+# Start stdio JSON-RPC 2.0 MCP server for AI coding agents
+unskill mcp --dir .
 
 # Inspect a remote GitHub repository tarball in memory before cloning
 unskill audit github.com/owner/some-agent-skill

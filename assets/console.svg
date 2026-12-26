@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 330" width="920" height="330">
+  <rect x="1" y="1" width="918" height="328" rx="14" fill="#0d0b08" stroke="#451a03" stroke-width="1.5"/>
+  <rect x="1" y="1" width="918" height="40" rx="14" fill="#17120a"/>
+  <rect x="1" y="28" width="918" height="13" fill="#17120a"/>
+  <line x1="1" y1="41" x2="919" y2="41" stroke="#451a03" stroke-width="1"/>
+  <rect x="18" y="14" width="12" height="12" rx="3" fill="#F59E0B"/>
+  <text x="40" y="25" fill="#E7E5E4" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12.5" font-weight="700">unskill · pre-install workspace &amp; agent skill firewall</text>
+  <text x="898" y="25" text-anchor="end" fill="#F59E0B" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11">http://127.0.0.1:7979</text>
+
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">
+    <rect x="28" y="64" width="265" height="236" rx="10" fill="#17120a" stroke="#78350F" stroke-width="1.2"/>
+    <text x="44" y="90" fill="#FBBF24" font-size="12" font-weight="700">1. UNTRUSTED INPUTS</text>
+    <text x="44" y="118" fill="#D6D3D1" font-size="11.5">SKILL.md / CLAUDE.md / AGENTS.md</text>
+    <text x="44" y="142" fill="#D6D3D1" font-size="11.5">.cursorrules / .windsurfrules</text>
+    <text x="44" y="166" fill="#D6D3D1" font-size="11.5">.vscode/tasks.json (folderOpen)</text>
+    <text x="44" y="190" fill="#D6D3D1" font-size="11.5">.claude/settings.json &amp; hooks.json</text>
+    <text x="44" y="214" fill="#D6D3D1" font-size="11.5">.mcp.json &amp; companion scripts</text>
+    <text x="44" y="238" fill="#D6D3D1" font-size="11.5">.zip / .tar.gz / github.com/o/r</text>
+    <text x="44" y="274" fill="#A8A29E" font-size="10.5">inspected strictly in memory (32 MiB)</text>
+
+    <path d="M298 182 L326 182" stroke="#F59E0B" stroke-width="2.2" stroke-linecap="round"/>
+    <polygon points="324,176 334,182 324,188" fill="#F59E0B"/>
+
+    <rect x="338" y="64" width="265" height="236" rx="10" fill="#17120a" stroke="#92400E" stroke-width="1.2"/>
+    <text x="354" y="90" fill="#FBBF24" font-size="12" font-weight="700">2. DETERMINISTIC ANALYZERS</text>
+    <text x="354" y="118" fill="#FCA5A5" font-size="11.5">Plane-14 Unicode &amp; Bidi smuggling</text>
+    <text x="354" y="142" fill="#FCA5A5" font-size="11.5">Hidden HTML/MD comment directives</text>
+    <text x="354" y="166" fill="#FDBA74" font-size="11.5">folderOpen RCE &amp; LD_PRELOAD hijack</text>
+    <text x="354" y="190" fill="#FDBA74" font-size="11.5">MCP shell-eval &amp; unpinned npx/uvx</text>
+    <text x="354" y="214" fill="#FCA5A5" font-size="11.5">SSH/AWS/keychain harvest scripts</text>
+    <text x="354" y="238" fill="#FCA5A5" font-size="11.5">Zip-slip &amp; symlink root escapes</text>
+    <text x="354" y="274" fill="#A8A29E" font-size="10.5">zero LLM calls · zero external deps</text>
+
+    <path d="M608 182 L636 182" stroke="#10B981" stroke-width="2.2" stroke-linecap="round"/>
+    <polygon points="634,176 644,182 634,188" fill="#10B981"/>
+
+    <rect x="648" y="64" width="244" height="236" rx="10" fill="#111a14" stroke="#065F46" stroke-width="1.2"/>
+    <text x="664" y="90" fill="#34D399" font-size="12" font-weight="700">3. GATES &amp; PROVENANCE</text>
+    <text x="664" y="122" fill="#E2E8F0" font-size="11.5">unskill sanitize --write</text>
+    <text x="664" y="148" fill="#E2E8F0" font-size="11.5">unskill lock --sign key</text>
+    <text x="664" y="174" fill="#E2E8F0" font-size="11.5">unskill verify --pubkey</text>
+    <text x="664" y="200" fill="#E2E8F0" font-size="11.5">SARIF 2.1.0 / JSON / MD</text>
+    <text x="664" y="226" fill="#E2E8F0" font-size="11.5">GitHub Action + pre-commit</text>
+    <text x="664" y="274" fill="#6EE7B7" font-size="10.5">Ed25519 signed .unskill.lock</text>
+  </g>
+</svg>

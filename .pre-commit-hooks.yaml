@@ -1,0 +1,5 @@
+- id: unskill-audit
+  name: unskill agent skill & workspace hook audit
+  entry: unskill audit --fail-on high .
+  language: system
+  pass_filenames: false

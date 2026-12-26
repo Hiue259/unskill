@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 108" width="540" height="108">
+  <g transform="translate(8, 10) scale(0.6875)">
+  <defs>
+    <linearGradient id="us_bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1c160c"/>
+      <stop offset="100%" stop-color="#0d0b08"/>
+    </linearGradient>
+    <linearGradient id="us_amb" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FBBF24"/>
+      <stop offset="100%" stop-color="#D97706"/>
+    </linearGradient>
+    <linearGradient id="us_em" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#34D399"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#us_bg)" stroke="#78350F" stroke-width="2.5"/>
+  <!-- Skill document card -->
+  <path d="M26 22 H72 L88 38 V104 H26 Z" fill="#17120a" stroke="#92400E" stroke-width="2.4" stroke-linejoin="round"/>
+  <path d="M72 22 V38 H88" fill="none" stroke="#F59E0B" stroke-width="2.2" stroke-linejoin="round"/>
+  <!-- Clean audited lines -->
+  <rect x="36" y="48" width="32" height="5" rx="2.5" fill="url(#us_amb)"/>
+  <rect x="36" y="60" width="24" height="5" rx="2.5" fill="#FDE68A" opacity="0.75"/>
+  <!-- Smuggled hidden glyph line crossed out -->
+  <rect x="36" y="74" width="38" height="5" rx="2.5" fill="#EF4444" opacity="0.85"/>
+  <line x1="33" y1="82" x2="77" y2="71" stroke="#FCA5A5" stroke-width="2.4" stroke-linecap="round"/>
+  <!-- Provenance shield badge (bottom right) -->
+  <path d="M88 64 L106 71 V87 C106 98 97 105 88 109 C79 105 70 98 70 87 V71 Z" fill="url(#us_amb)" stroke="#FEF3C7" stroke-width="2"/>
+  <path d="M81 86 L86 91 L96 80" fill="none" stroke="#111827" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+  <text x="114" y="54" fill="#F8FAFC" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="44" font-weight="800" letter-spacing="-0.03em">unskill</text>
+  <rect x="115" y="64" width="38" height="3" rx="1.5" fill="#F59E0B"/>
+  <text x="162" y="70" fill="#A8A29E" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="13" letter-spacing="0.02em">skill scanner · prompt-injection · lockfile</text>
+</svg>

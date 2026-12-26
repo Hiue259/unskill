@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 328" width="920" height="328">
+  <rect x="1" y="1" width="918" height="326" rx="12" fill="#0d0b08" stroke="#451a03" stroke-width="1.5"/>
+  <rect x="1" y="1" width="918" height="38" rx="12" fill="#17120a"/>
+  <rect x="1" y="27" width="918" height="12" fill="#17120a"/>
+  <line x1="1" y1="39" x2="919" y2="39" stroke="#451a03" stroke-width="1"/>
+  <rect x="18" y="13" width="12" height="12" rx="3" fill="#F59E0B" opacity="0.85"/>
+  <text x="40" y="24" fill="#94A3B8" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12">unskill v1.0.0  ·  self-test + workspace skill &amp; MCP audit</text>
+  <text x="898" y="24" text-anchor="end" fill="#F59E0B" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" opacity="0.85">unskill</text>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12.5" xml:space="preserve">
+    <text x="26" y="64" fill="#FBBF24" font-weight="700">$ unskill test</text>
+    <text x="26" y="84" fill="#34D399">ok  rules: Unicode Plane-14, hidden comments, folderOpen RCE, MCP shell-eval, script harvest verif</text>
+    <text x="26" y="104" fill="#34D399">ok  archive: in-memory zip-slip and tar.gz inspection verified</text>
+    <text x="26" y="124" fill="#34D399">ok  lockfile: Ed25519 signed .unskill.lock verify + rug-pull tamper detection verified</text>
+    <text x="26" y="144" fill="#34D399">ok  ui: embedded localhost dashboard and /api/report verified</text>
+    <text x="26" y="164" fill="#94A3B8">ok  elapsed: 13.351ms</text>
+    <text x="26" y="184" fill="#CBD5E1"></text>
+    <text x="26" y="204" fill="#FBBF24" font-weight="700">$ unskill audit --fail-on high ~/github-projects/unhack</text>
+    <text x="26" y="224" fill="#34D399" font-weight="700">unskill audit  [PASS]  (5 files, 1 skills, 2 mcp, 0 hooks)</text>
+    <text x="26" y="244" fill="#CBD5E1">  target: ~/github-projects/unhack</text>
+    <text x="26" y="264" fill="#CBD5E1"></text>
+    <text x="26" y="284" fill="#CBD5E1">no findings detected.</text>
+  </g>
+</svg>

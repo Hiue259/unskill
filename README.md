@@ -52,6 +52,8 @@ go install github.com/Uhudsavasindankacanokcu2/unskill/cmd/unskill@latest
 # Audit the current workspace (auto-loads .unskill.toml if present)
 unskill audit --fail-on high .
 unskill audit --github --config .unskill.toml .
+# Save a compact sticky pull request comment (the exit threshold still applies).
+unskill audit --comment-body --fail-on high . > unskill-comment.md
 
 # Start stdio JSON-RPC 2.0 MCP server for AI coding agents
 unskill mcp --dir .
@@ -78,6 +80,11 @@ unskill test
 ```
 
 ## GitHub Action & pre-commit
+
+For a sticky PR comment, use `unskill audit --comment-body .` to write a compact
+Markdown summary with a stable `<!-- unskill-audit -->` marker and collapsible,
+bounded findings. Your workflow can use the marker to update its own prior
+comment. The flag does not post to GitHub or change `--fail-on` behavior.
 
 ```yaml
 - uses: Uhudsavasindankacanokcu2/unskill@v1.0.0

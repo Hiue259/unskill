@@ -44,6 +44,7 @@ Usage:
 
 Examples:
   unskill audit --fail-on high .
+  unskill audit --comment-body .
   unskill audit github.com/owner/some-agent-skill
   unskill home --fail-on high
   unskill sanitize --write SKILL.md
@@ -94,11 +95,12 @@ func main() {
 
 func cmdAudit(args []string) (int, error) {
 	fset := flag.NewFlagSet("audit", flag.ContinueOnError)
-	var asJSON, asSARIF, asMD, asGitHub bool
+	var asJSON, asSARIF, asMD, asGitHub, asCommentBody bool
 	var failOn, configPath string
 	fset.BoolVar(&asJSON, "json", false, "output JSON report")
 	fset.BoolVar(&asSARIF, "sarif", false, "output SARIF 2.1.0 report")
 	fset.BoolVar(&asMD, "md", false, "output Markdown report")
+	fset.BoolVar(&asCommentBody, "comment-body", false, "output compact Markdown for a GitHub pull request comment")
 	fset.BoolVar(&asGitHub, "github", false, "output GitHub Actions workflow annotations")
 	fset.StringVar(&failOn, "fail-on", "", "exit 1 when findings reach severity: critical, high, medium, low")
 	fset.StringVar(&configPath, "config", "", "path to .unskill.toml policy file")
@@ -144,16 +146,17 @@ func cmdAudit(args []string) (int, error) {
 		return 1, err
 	}
 
-	return outputReport(rep, asJSON, asSARIF, asMD, asGitHub, failOn)
+	return outputReport(rep, asJSON, asSARIF, asMD, asGitHub, asCommentBody, failOn)
 }
 
 func cmdHome(args []string) (int, error) {
 	fset := flag.NewFlagSet("home", flag.ContinueOnError)
-	var asJSON, asSARIF, asMD bool
+	var asJSON, asSARIF, asMD, asCommentBody bool
 	var failOn string
 	fset.BoolVar(&asJSON, "json", false, "output JSON report")
 	fset.BoolVar(&asSARIF, "sarif", false, "output SARIF 2.1.0 report")
 	fset.BoolVar(&asMD, "md", false, "output Markdown report")
+	fset.BoolVar(&asCommentBody, "comment-body", false, "output compact Markdown for a GitHub pull request comment")
 	fset.StringVar(&failOn, "fail-on", "", "exit 1 when findings reach severity: critical, high, medium, low")
 	if err := fset.Parse(args); err != nil {
 		return 2, err
@@ -184,7 +187,7 @@ func cmdHome(args []string) (int, error) {
 		}
 	}
 	combined.Finalize()
-	return outputReport(combined, asJSON, asSARIF, asMD, false, failOn)
+	return outputReport(combined, asJSON, asSARIF, asMD, false, asCommentBody, failOn)
 }
 
 func cmdMCP(args []string) error {
@@ -196,7 +199,7 @@ func cmdMCP(args []string) error {
 	return mcp.Serve(*dir, version, os.Stdin, os.Stdout)
 }
 
-func outputReport(rep scan.Report, asJSON, asSARIF, asMD, asGitHub bool, failOn string) (int, error) {
+func outputReport(rep scan.Report, asJSON, asSARIF, asMD, asGitHub, asCommentBody bool, failOn string) (int, error) {
 	switch {
 	case asSARIF:
 		out, err := sarif.RenderSARIF(rep, version)
@@ -208,6 +211,8 @@ func outputReport(rep scan.Report, asJSON, asSARIF, asMD, asGitHub bool, failOn 
 		enc := json.NewEncoder(os.Stdout)
 		enc.SetIndent("", "  ")
 		_ = enc.Encode(rep)
+	case asCommentBody:
+		fmt.Print(sarif.RenderCommentBody(rep))
 	case asMD:
 		fmt.Print(sarif.RenderMarkdown(rep))
 	case asGitHub:
